@@ -12,35 +12,41 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * @Despciption todo
- * @Author hss
- * @Date 03/07/2023 11:23
- * @Version 1.0
+ * Android implementation of IAccountSaver (AccountCacher).
  */
-public class AccountSaverImpl implements AccountSaverPigeon.IAccountSaver{
+public class AccountSaverImpl implements AccountSaverPigeon.IAccountSaver {
     @Override
     public void init(@NonNull Long dev, @NonNull Long test, @NonNull Long release,
                      @NonNull Boolean storeReleaseAccount, @NonNull AccountSaverPigeon.Result<Void> result) {
-        AccountCacher.configHostType(dev.intValue(),test.intValue(),release.intValue());
-        AccountCacher.storeReleaseAccount = storeReleaseAccount;
+        try {
+            AccountCacher.configHostType(dev.intValue(), test.intValue(), release.intValue());
+            AccountCacher.storeReleaseAccount = storeReleaseAccount;
+            result.success(null);
+        } catch (Throwable t) {
+            result.error(t);
+        }
     }
 
     @Override
     public void initAppName(@NonNull String appName, @NonNull AccountSaverPigeon.Result<Void> result) {
-        AccountCacher.init(appName,true);
+        try {
+            AccountCacher.init(appName, true);
+            result.success(null);
+        } catch (Throwable t) {
+            result.error(t);
+        }
     }
 
     @Override
     public void selectAccount(@NonNull Long hostType, @NonNull String countryCode,
                               @NonNull AccountSaverPigeon.Result<Map<String, Object>> result) {
-
         AccountCacher.selectAccount(hostType.intValue(), (FragmentActivity) ActivityUtils.getTopActivity(), countryCode, new AccountCallback() {
             @Override
             public void onSuccess(DebugAccount account) {
-                Map<String,Object> map = new HashMap<>();
-                map.put("account",account.getAccount());
-                map.put("pw",account.getPw());
-                map.put("hostType",account.getHostType());
+                Map<String, Object> map = new HashMap<>();
+                map.put("account", account.getAccount());
+                map.put("pw", account.getPw());
+                map.put("hostType", account.getHostType());
                 result.success(map);
             }
 
@@ -54,6 +60,11 @@ public class AccountSaverImpl implements AccountSaverPigeon.IAccountSaver{
     @Override
     public void saveAccount(@NonNull Long currentHostType, @NonNull String countryCode, @NonNull String account,
                             @NonNull String pw, @NonNull AccountSaverPigeon.Result<Void> result) {
-        AccountCacher.saveAccount(ActivityUtils.getTopActivity(),currentHostType.intValue(),countryCode,account,pw);
+        try {
+            AccountCacher.saveAccount(ActivityUtils.getTopActivity(), currentHostType.intValue(), countryCode, account, pw);
+            result.success(null);
+        } catch (Throwable t) {
+            result.error(t);
+        }
     }
 }
